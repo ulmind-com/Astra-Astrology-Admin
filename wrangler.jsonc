@@ -17,7 +17,7 @@
   "vars": {
     "NEXT_PUBLIC_API_PREFIX": "/api/v1",
     "NEXT_PUBLIC_API_URL": "https://astra-astrology-backend.onrender.com",
-    "NEXT_PUBLIC_APP_NAME": "DivinLink",
+    "NEXT_PUBLIC_APP_NAME": "DivinLink Admin",
     "NEXT_PUBLIC_FIREBASE_API_KEY": "AIzaSyBLE69rRtE8PlRGmmrYelWxEAeEP_QXVa4",
     "NEXT_PUBLIC_FIREBASE_APP_ID": "1:92722724105:web:f5dd624d4ff472a0f967d8",
     "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN": "astra-astrology-1.firebaseapp.com",
