@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Calendar,
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui";
 import { purohitPortalApi, type PujaBookingData } from "@/lib/api";
 import { ApiError } from "@/lib/api/client";
+import { useCursorList } from "@/hooks/use-cursor-list";
 import { useRequireAuth } from "@/providers/auth-provider";
 
 export default function PurohitBookingsPage() {
@@ -35,17 +36,24 @@ export default function PurohitBookingsPage() {
 
   const [filter, setFilter] = React.useState<"all" | "active" | "completed">("all");
 
-  const { data: bookings = [], isLoading, refetch, isFetching } = useQuery({
-    queryKey: ["purohit_me_bookings"],
-    queryFn: async () => {
-      const res = await purohitPortalApi.getMyBookings();
-      const list = (res as any)?.data !== undefined ? (res as any).data : res;
-      return (Array.isArray(list) ? list : []) as PujaBookingData[];
-    },
+  const {
+    items: bookings,
+    isLoading,
+    refetch,
+    isRefetching: isFetching,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+  } = useCursorList<PujaBookingData>({
+    // Under the dashboard's key, so invalidating ["purohit_me_bookings"]
+    // refreshes both; its own last part because the dashboard caches a plain
+    // list there and this caches pages.
+    queryKey: ["purohit_me_bookings", "pages"],
+    fetchPage: (cursor) => purohitPortalApi.getMyBookingsPage(cursor),
+    getId: (b) => b.id,
     enabled: ready,
     staleTime: 30 * 1000,
     refetchInterval: 15_000,
-    refetchOnWindowFocus: false,
   });
 
   const acceptMutation = useMutation({
@@ -145,7 +153,7 @@ export default function PurohitBookingsPage() {
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
         {[
-          { id: "all", label: `All Bookings (${bookings.length})` },
+          { id: "all", label: `All Bookings (${bookings.length}${hasMore ? "+" : ""})` },
           { id: "active", label: `Active / Live Now (${bookings.filter((b: PujaBookingData) => b.status === "awaiting_acceptance" || b.status === "awaiting_payment" || b.status === "confirmed" || b.status === "in_progress").length})` },
           { id: "completed", label: `Completed (${bookings.filter((b: PujaBookingData) => b.status === "completed").length})` },
         ].map((tab) => (
@@ -296,6 +304,13 @@ export default function PurohitBookingsPage() {
               </div>
             </Card>
           ))}
+          {hasMore && (
+            <div className="flex justify-center pt-2">
+              <Button variant="secondary" size="sm" loading={isLoadingMore} onClick={loadMore}>
+                Load older bookings
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

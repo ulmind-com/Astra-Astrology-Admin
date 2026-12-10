@@ -56,7 +56,7 @@ import { Alert, Avatar, Badge, Button, EmptyState, LoadingBlock, Modal } from "@
 import { DivyaParamarshaModal } from "@/components/appointments/divya-paramarsha-modal";
 import { GoogleCalendarSuite } from "@/components/appointments/google-calendar";
 import { appointmentApi, astrologerApi } from "@/lib/api";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, type CursorPage } from "@/lib/api/client";
 import { checkRahuKaalCollision } from "@/lib/muhurat-helper";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
@@ -80,6 +80,13 @@ const PILLAR_LABELS: Record<string, { label: string; icon: string }> = {
 const CARD_KEY = ["appointments", "card"] as const;
 const WINDOWS_KEY = ["appointments", "windows"] as const;
 const SCHEDULE_KEY = ["appointments", "schedule"] as const;
+// Every booking screen here shares this one query: the newest bookings, capped
+// by the server, with where the next (older) page would start.
+const SCHEDULE_QUERY = {
+  queryKey: SCHEDULE_KEY,
+  queryFn: () => appointmentApi.schedulePage(false),
+};
+const scheduleItems = (page: CursorPage<Appointment>) => page.items;
 const BLACKLIST_KEY = ["appointments", "blacklist"] as const;
 const PRIVATE_LINKS_KEY = ["appointments", "private_links"] as const;
 
@@ -168,7 +175,7 @@ export default function AppointmentsPage() {
     }
   }, [queryClient]);
 
-  const { data: bookings } = useQuery({ queryKey: SCHEDULE_KEY, queryFn: () => appointmentApi.schedule(false) });
+  const { data: bookings } = useQuery({ ...SCHEDULE_QUERY, select: scheduleItems });
   const upcomingCount = (bookings ?? []).filter(isUpcoming).length;
 
   if (!isAstrologer) {
@@ -359,7 +366,7 @@ function AppointmentHero({
   const queryClient = useQueryClient();
   const { data: card } = useQuery({ queryKey: CARD_KEY, queryFn: () => appointmentApi.card() });
   const { data: windows } = useQuery({ queryKey: WINDOWS_KEY, queryFn: () => appointmentApi.windows() });
-  const { data: bookings } = useQuery({ queryKey: SCHEDULE_KEY, queryFn: () => appointmentApi.schedule(false) });
+  const { data: bookings } = useQuery({ ...SCHEDULE_QUERY, select: scheduleItems });
   const { data: profile } = useQuery({ queryKey: ["astrologer", "me"], queryFn: () => astrologerApi.me() });
 
   const [openPauseModal, setOpenPauseModal] = React.useState(false);
@@ -1601,16 +1608,38 @@ function Schedule({
   });
 
   const {
-    data: bookings,
+    data: schedulePage,
     isLoading,
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: SCHEDULE_KEY,
-    queryFn: () => appointmentApi.schedule(false),
+    ...SCHEDULE_QUERY,
     refetchInterval: 10_000,
     refetchOnWindowFocus: true,
   });
+  const bookings = schedulePage?.items;
+
+  // Bookings older than the server's first answer, loaded on request. The
+  // first answer keeps refreshing every 10 seconds; these do not need to.
+  const [olderBookings, setOlderBookings] = React.useState<Appointment[]>([]);
+  const [olderCursor, setOlderCursor] = React.useState<string | null | undefined>(undefined);
+  const [loadingOlder, setLoadingOlder] = React.useState(false);
+  const nextOlderCursor =
+    olderCursor === undefined ? (schedulePage?.hasMore ? schedulePage.nextCursor : null) : olderCursor;
+
+  const loadOlderBookings = React.useCallback(async () => {
+    if (!nextOlderCursor || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const page = await appointmentApi.schedulePage(false, nextOlderCursor);
+      setOlderBookings((prev) => [...prev, ...page.items]);
+      setOlderCursor(page.hasMore ? page.nextCursor : null);
+    } catch (e) {
+      toast.error((e as ApiError)?.message || "Could not load older bookings.");
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [nextOlderCursor, loadingOlder]);
 
   const cancel = useMutation({
     mutationFn: (id: string) => appointmentApi.cancel(id, "Cancelled by the astrologer"),
@@ -1777,7 +1806,13 @@ function Schedule({
     onError: (e: any) => toast.error(e?.message || "Failed to issue follow-up pass."),
   });
 
-  const allBookings = React.useMemo(() => bookings ?? [], [bookings]);
+  const allBookings = React.useMemo(() => {
+    const first = bookings ?? [];
+    if (!olderBookings.length) return first;
+    // A new booking shifts the first answer by one, so the two can overlap.
+    const seen = new Set(first.map((a) => a.id));
+    return [...first, ...olderBookings.filter((a) => !seen.has(a.id))];
+  }, [bookings, olderBookings]);
   const upcomingList = React.useMemo(() => allBookings.filter(isUpcoming), [allBookings]);
   const todayList = React.useMemo(
     () => allBookings.filter((a) => isSameDay(a.starts_at)),
@@ -2268,6 +2303,18 @@ function Schedule({
               </div>
             );
           })}
+          {nextOlderCursor && (tab === "past" || tab === "all") && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={loadingOlder}
+                onClick={() => void loadOlderBookings()}
+              >
+                Load older bookings
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

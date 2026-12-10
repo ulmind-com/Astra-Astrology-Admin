@@ -785,6 +785,17 @@ export const appointmentApi = {
   schedule: (upcoming_only = true) =>
     api.get<Appointment[]>(endpoints.appointments.mySchedule, { query: { upcoming_only } }),
 
+  /**
+   * The schedule with paging state. Without a cursor: the usual answer (the
+   * newest bookings, capped). With one: the next page of older bookings.
+   */
+  schedulePage: (upcoming_only = true, cursor?: string | null) =>
+    api.getPage<Appointment>(endpoints.appointments.mySchedule, {
+      query: { upcoming_only },
+      cursor,
+      limit: cursor ? 50 : null,
+    }),
+
   cancel: (id: string, reason?: string) =>
     api.post<Appointment>(endpoints.appointments.cancel(id), { reason: reason ?? null }),
 
@@ -879,6 +890,9 @@ export const appointmentApi = {
 
   myBlacklist: () => api.get<BlacklistedClient[]>(`/appointments/me/blacklist`),
 
+  myBlacklistPage: (cursor?: string | null) =>
+    api.getPage<BlacklistedClient>(`/appointments/me/blacklist`, { cursor }),
+
   unblockClient: (userId: string) =>
     api.post<{ message: string }>(`/appointments/me/blacklist/${userId}/unblock`, {}),
 
@@ -923,6 +937,9 @@ export const appointmentApi = {
 
   getPrivateLinks: () =>
     api.get<PrivateInviteLink[]>("/appointments/me/private-links"),
+
+  getPrivateLinksPage: (cursor?: string | null) =>
+    api.getPage<PrivateInviteLink>("/appointments/me/private-links", { cursor }),
 
   deletePrivateLink: (id: string) =>
     api.delete<{ message: string }>(`/appointments/me/private-links/${id}`),
@@ -1957,6 +1974,8 @@ export const purohitPortalApi = {
     api.delete<{ message: string }>(`/purohits/me/pujas/${pujaId}`),
   getMyBookings: () =>
     api.get<PujaBookingData[]>("/purohits/me/bookings"),
+  getMyBookingsPage: (cursor?: string | null) =>
+    api.getPage<PujaBookingData>("/purohits/me/bookings", { cursor }),
   getActiveBooking: () =>
     api.get<PujaBookingData | null>("/purohits/me/bookings/active"),
   acceptBooking: (bookingId: string) =>

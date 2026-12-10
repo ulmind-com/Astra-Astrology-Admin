@@ -298,8 +298,55 @@ export async function apiFetchEnvelope<T>(
   return sent.payload as ApiEnvelope<T>;
 }
 
+/** One page of a cursor-paged list (see the backend's app/core/pagination.py). */
+export type CursorPage<T> = {
+  items: T[];
+  /** Pass back as `cursor` to read the next page; null on the last page. */
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+/** Default page size for cursor-paged lists. The backend caps it at 100. */
+export const PAGE_SIZE = 20;
+
+/**
+ * Reads one page of a list endpoint that pages by cursor.
+ *
+ * `limit: null` asks for the endpoint's unpaged answer (its newest items, up to
+ * a cap) while still reading where the next page would start, so a screen can
+ * show its usual list and offer older items below it.
+ */
+export async function apiFetchPage<T>(
+  path: string,
+  {
+    cursor,
+    limit = PAGE_SIZE,
+    ...options
+  }: Options & { cursor?: string | null; limit?: number | null } = {},
+): Promise<CursorPage<T>> {
+  const query = {
+    ...(options.query ?? {}),
+    ...(limit !== null ? { limit } : {}),
+    ...(cursor ? { cursor } : {}),
+  };
+  const sent = await sendWithRefresh(path, { ...options, query, method: "GET" });
+  if (!sent.response.ok) raise(sent, options.auth ?? true);
+  const data = (sent.payload as ApiEnvelope<T[]>)?.data;
+  const nextCursor = sent.response.headers.get("X-Next-Cursor");
+  return {
+    items: Array.isArray(data) ? data : [],
+    nextCursor: nextCursor || null,
+    hasMore: sent.response.headers.get("X-Has-More") === "true" && Boolean(nextCursor),
+  };
+}
+
 export const api = {
   get: <T>(path: string, options?: Options) => apiFetch<T>(path, { ...options, method: "GET" }),
+  /** One page of a cursor-paged list. */
+  getPage: <T>(
+    path: string,
+    options?: Options & { cursor?: string | null; limit?: number | null },
+  ) => apiFetchPage<T>(path, options),
   post: <T>(path: string, body?: unknown, options?: Options) =>
     apiFetch<T>(path, { ...options, method: "POST", body }),
   put: <T>(path: string, body?: unknown, options?: Options) =>

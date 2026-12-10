@@ -32,7 +32,10 @@ export function AppointmentReminder() {
   const isAstrologer = user?.role === "astrologer";
 
   const { data: bookings } = useQuery({
-    queryKey: ["appointments", "schedule"],
+    // Its own key: the schedule page caches every booking under
+    // ["appointments", "schedule"], and sharing it made the two overwrite
+    // each other. Invalidating that prefix still refreshes this one.
+    queryKey: ["appointments", "schedule", "upcoming"],
     queryFn: () => appointmentApi.schedule(true),
     enabled: isAstrologer,
     refetchInterval: 60_000,
