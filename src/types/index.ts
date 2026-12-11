@@ -218,6 +218,8 @@ export type PlatformSettings = S["PlatformSettingsOut"] & {
   daily_horoscope_enabled?: boolean;
   annual_horoscope_coins?: number;
   annual_horoscope_enabled?: boolean;
+  lal_kitab_coins?: number;
+  lal_kitab_enabled?: boolean;
   kundli_coins?: number;
   kundli_enabled?: boolean;
   kundli_pdf_coins?: number;
@@ -256,6 +258,8 @@ export interface FeaturePricingUpdate {
   daily_horoscope_enabled?: boolean;
   annual_horoscope_coins?: number;
   annual_horoscope_enabled?: boolean;
+  lal_kitab_coins?: number;
+  lal_kitab_enabled?: boolean;
   kundli_coins?: number;
   kundli_enabled?: boolean;
   kundli_pdf_coins?: number;

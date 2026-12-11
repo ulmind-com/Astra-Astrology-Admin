@@ -72,6 +72,16 @@ const FEATURES: FeatureConfig[] = [
     publicUrl: "https://astra-astrology-web.vercel.app/daily-horoscope",
   },
   {
+    id: "lal_kitab",
+    keyPrefix: "lal_kitab",
+    name: "Lal Kitab Kundli & Varshphal",
+    bengaliName: "লাল কিতাব কুণ্ডলী ও বর্ষফল",
+    description: "Lal Kitab Teva with pakka ghar, sleeping planets, Rin, takkar and the 1952 age-table Varshphal, with remedies. Charged once per birth chart; changing the year or language is free.",
+    icon: BookOpen,
+    defaultCoins: 20,
+    publicUrl: "https://astra-astrology-web.vercel.app/lal-kitab",
+  },
+  {
     id: "kundli",
     keyPrefix: "kundli",
     name: "Kundli (Birth Chart)",
