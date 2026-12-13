@@ -599,10 +599,10 @@ export default function ChangePasswordPage() {
                 Need help?
               </span>
               <Link
-                href="mailto:support@astraastrology.com"
+                href="mailto:support@divinlink.com"
                 className="font-semibold text-amber-400 hover:text-amber-300 hover:underline"
               >
-                Contact Security Desk
+                support@divinlink.com
               </Link>
             </div>
           </div>
