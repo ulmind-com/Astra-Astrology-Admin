@@ -256,4 +256,12 @@ export const endpoints = {
     adminStats: "/admin/support/stats",
     adminTicket: (id: string) => `/admin/support/${id}`,
   },
+  reportStore: {
+    products: "/admin/reports/products",
+    product: (slug: string) => `/admin/reports/products/${encodeURIComponent(slug)}`,
+    orders: "/admin/reports/orders",
+    order: (id: string) => `/admin/reports/orders/${encodeURIComponent(id)}`,
+    action: (id: string, action: "reconcile" | "regenerate" | "resend-email" | "refund") =>
+      `/admin/reports/orders/${encodeURIComponent(id)}/${action}`,
+  },
 } as const;

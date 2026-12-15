@@ -99,6 +99,12 @@ import type {
 } from "@/types";
 import type { CoPilotBirthDetailsInput, CoPilotSummary } from "@/types/copilot";
 import type { MilanRoom, MilanRoomSession } from "@/types/milan";
+import type {
+  AdminReportOrder,
+  AdminReportProduct,
+  AdminReportProductUpdate,
+  ReportOrderStatus,
+} from "@/types/report-store";
 
 // ------------------------------------------------------------------- auth
 export const authApi = {
@@ -1571,6 +1577,30 @@ export interface AdminProductReviewListResponse {
 
 
 
+
+/** Report Store: personalised PDF reports sold for rupees. */
+export const reportStoreAdminApi = {
+  listProducts: () => api.get<AdminReportProduct[]>(endpoints.reportStore.products),
+
+  updateProduct: (slug: string, body: AdminReportProductUpdate) =>
+    api.patch<AdminReportProduct>(endpoints.reportStore.product(slug), body),
+
+  listOrders: (params: { status?: ReportOrderStatus | ""; q?: string; page?: number; limit?: number }) =>
+    api.get<{ items: AdminReportOrder[]; meta: PageMeta }>(endpoints.reportStore.orders, {
+      query: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 25,
+        ...(params.status ? { status: params.status } : {}),
+        ...(params.q?.trim() ? { q: params.q.trim() } : {}),
+      },
+    }),
+
+  orderAction: (id: string, action: "reconcile" | "regenerate" | "resend-email") =>
+    api.post<AdminReportOrder>(endpoints.reportStore.action(id, action)),
+
+  refund: (id: string, reason: string) =>
+    api.post<AdminReportOrder>(endpoints.reportStore.action(id, "refund"), { reason }),
+};
 
 export const courseAdminApi = {
   listCourses: (params?: { limit?: number; skip?: number }) =>

@@ -38,6 +38,7 @@ import {
   Flame,
   BookOpen,
   Ticket,
+  FileText,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -105,6 +106,7 @@ const ADMIN_GURUKUL_NAV: NavItem[] = [
   { href: "/courses", label: "Gurukul Courses", icon: GraduationCap },
   { href: "/courses/enrollments", label: "Orders & Enrollments", icon: Users },
   { href: "/courses/qa", label: "Guru Jigyasa Q&A", icon: MessageSquareQuote },
+  { href: "/report-store", label: "Report Store", icon: FileText },
 ];
 
 const ADMIN_TOOLS_NAV: NavItem[] = [
