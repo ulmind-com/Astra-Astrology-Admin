@@ -15,6 +15,8 @@ export interface AdminReportProduct {
   faq: { question: Partial<Localized>; answer: Partial<Localized> }[];
   price_paise: number;
   mrp_paise: number | null;
+  /** Above 0: bought with wallet coins, taken when the report is ready. */
+  price_coins?: number;
   languages: ReportLangCode[];
   couple: boolean;
   allow_unknown_time: boolean;
@@ -33,6 +35,7 @@ export interface AdminReportProductUpdate {
   whats_inside?: Record<ReportLangCode, string[]>;
   price_paise?: number;
   mrp_paise?: number;
+  price_coins?: number;
   clear_mrp?: boolean;
   languages?: ReportLangCode[];
   allow_unknown_time?: boolean;
@@ -73,6 +76,8 @@ export interface AdminReportOrder {
   person: ReportPersonSummary;
   partner: ReportPersonSummary | null;
   amount_paise: number;
+  amount_coins?: number;
+  coins_charged?: boolean;
   currency: string;
   status: ReportOrderStatus;
   stage: string;

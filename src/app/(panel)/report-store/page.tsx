@@ -121,7 +121,14 @@ function ProductsTab() {
               </div>
               <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 <span>
-                  Price <b>{p.price_paise === 0 ? "Free" : rupees(p.price_paise)}</b>
+                  Price{" "}
+                  <b>
+                    {p.price_coins
+                      ? `${p.price_coins} coins`
+                      : p.price_paise === 0
+                        ? "Free"
+                        : rupees(p.price_paise)}
+                  </b>
                 </span>
                 <span>MRP {rupees(p.mrp_paise)}</span>
                 <span>Delivery ~{p.delivery_minutes} min</span>
@@ -145,6 +152,7 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
   const [active, setActive] = React.useState(product.active);
   const [price, setPrice] = React.useState(String(product.price_paise / 100));
   const [mrp, setMrp] = React.useState(product.mrp_paise ? String(product.mrp_paise / 100) : "");
+  const [coins, setCoins] = React.useState(String(product.price_coins ?? 0));
   const [delivery, setDelivery] = React.useState(String(product.delivery_minutes));
   const [languages, setLanguages] = React.useState<ReportLangCode[]>(product.languages);
   const [unknownTime, setUnknownTime] = React.useState(product.allow_unknown_time);
@@ -178,6 +186,9 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
     const pricePaise = Math.round(Number(price) * 100);
     const mrpPaise = mrp.trim() ? Math.round(Number(mrp) * 100) : 0;
     const minutes = parseInt(delivery, 10);
+    const priceCoins = Number(coins);
+    if (!Number.isInteger(priceCoins) || priceCoins < 0 || priceCoins > 1_000_000)
+      return toast.error("Coins must be a whole number, 0 or more.");
     if (!Number.isFinite(pricePaise) || (pricePaise !== 0 && pricePaise < 100))
       return toast.error("Price must be 0 (free) or at least ₹1.");
     if (mrp.trim() && (!Number.isFinite(mrpPaise) || mrpPaise <= pricePaise))
@@ -191,6 +202,7 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
     save.mutate({
       active,
       price_paise: pricePaise,
+      price_coins: priceCoins,
       ...(mrp.trim() ? { mrp_paise: mrpPaise } : { clear_mrp: true }),
       delivery_minutes: minutes,
       languages,
@@ -240,8 +252,16 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
           label="On sale"
           description="When on, the product is listed on the website and can be bought."
         />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Price (₹)" hint="0 = free: no payment, the report is made at once." required htmlFor="rs-price">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Price (coins)"
+            hint="Wallet coins, taken when the report is ready. Above 0 it replaces the ₹ price. 0 = use the ₹ price."
+            required
+            htmlFor="rs-coins"
+          >
+            <Input id="rs-coins" inputMode="numeric" value={coins} onChange={(e) => setCoins(e.target.value)} />
+          </Field>
+          <Field label="Price (₹)" hint="Used only when coins is 0. 0 = free." required htmlFor="rs-price">
             <Input id="rs-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
           <Field label="MRP (₹)" hint="Optional. Only a real earlier price." htmlFor="rs-mrp">
@@ -416,7 +436,9 @@ function OrdersTab() {
                       <div>{o.person.name}</div>
                       <div className="text-xs text-muted-foreground">{o.email}</div>
                     </td>
-                    <td className="px-4 py-3">{rupees(o.amount_paise)}</td>
+                    <td className="px-4 py-3">
+                      {o.amount_coins ? `${o.amount_coins} coins` : rupees(o.amount_paise)}
+                    </td>
                     <td className="px-4 py-3">
                       <Badge tone={STATUS_TONE[o.status]}>{o.status.replace("_", " ")}</Badge>
                     </td>
@@ -473,7 +495,12 @@ function OrderDetail({
   const rows: [string, React.ReactNode][] = [
     ["Report", `${order.title} (${order.language})`],
     ["Status", <Badge key="s" tone={STATUS_TONE[s]}>{s.replace("_", " ")}</Badge>],
-    ["Amount", rupees(order.amount_paise)],
+    [
+      "Amount",
+      order.amount_coins
+        ? `${order.amount_coins} coins${order.coins_charged ? " (taken)" : " (not taken yet)"}`
+        : rupees(order.amount_paise),
+    ],
     ["Buyer email", order.email],
     ["Person", `${order.person.name} · ${order.person.birth} · ${order.person.place}`],
     ...(order.partner
@@ -520,8 +547,9 @@ function OrderDetail({
             Resend email
           </Button>
         )}
-        {order.amount_paise > 0 &&
-          (s === "paid" || s === "generating" || s === "ready" || s === "refund_pending") &&
+        {((order.amount_paise > 0 &&
+          (s === "paid" || s === "generating" || s === "ready" || s === "refund_pending")) ||
+          (Boolean(order.amount_coins) && order.coins_charged && s === "ready")) &&
           !askRefund && (
           <Button size="sm" variant="danger" onClick={() => setAskRefund(true)}>
             Refund in full
@@ -541,7 +569,9 @@ function OrderDetail({
             />
           </Field>
           <p className="text-xs text-muted-foreground">
-            Refunds {rupees(order.amount_paise)} to the buyer&apos;s original payment method. This cannot be undone.
+            {order.amount_coins
+              ? `Gives ${order.amount_coins} coins back to the buyer's wallet. This cannot be undone.`
+              : `Refunds ${rupees(order.amount_paise)} to the buyer's original payment method. This cannot be undone.`}
             {s === "ready" ? " The buyer keeps the PDF they already have." : ""}
           </p>
           <div className="flex gap-2">
