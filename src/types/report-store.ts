@@ -6,7 +6,7 @@ export type Localized = Record<ReportLangCode, string>;
 export interface AdminReportProduct {
   id: string;
   slug: string;
-  template: "kundli" | "lal_kitab" | "milan" | "varshphal" | string;
+  template: "kundli" | "lal_kitab" | "milan" | "varshphal" | "numerology" | string;
   template_options: Record<string, unknown>;
   title: Partial<Localized>;
   subtitle: Partial<Localized>;
@@ -50,7 +50,9 @@ export type ReportOrderStatus =
   | "generating"
   | "ready"
   | "refund_pending"
-  | "refunded";
+  | "refunded"
+  /** A free report that could not be made; nothing to refund. */
+  | "failed";
 
 export interface ReportPersonSummary {
   name: string;

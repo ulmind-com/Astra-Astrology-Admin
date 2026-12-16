@@ -45,6 +45,7 @@ const STATUS_TONE: Record<ReportOrderStatus, "green" | "red" | "gold" | "blue" |
   ready: "green",
   refund_pending: "gold",
   refunded: "gold",
+  failed: "red",
 };
 
 function rupees(paise: number | null | undefined): string {
@@ -120,7 +121,7 @@ function ProductsTab() {
               </div>
               <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 <span>
-                  Price <b>{rupees(p.price_paise)}</b>
+                  Price <b>{p.price_paise === 0 ? "Free" : rupees(p.price_paise)}</b>
                 </span>
                 <span>MRP {rupees(p.mrp_paise)}</span>
                 <span>Delivery ~{p.delivery_minutes} min</span>
@@ -177,7 +178,8 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
     const pricePaise = Math.round(Number(price) * 100);
     const mrpPaise = mrp.trim() ? Math.round(Number(mrp) * 100) : 0;
     const minutes = parseInt(delivery, 10);
-    if (!Number.isFinite(pricePaise) || pricePaise < 100) return toast.error("Price must be at least ₹1.");
+    if (!Number.isFinite(pricePaise) || (pricePaise !== 0 && pricePaise < 100))
+      return toast.error("Price must be 0 (free) or at least ₹1.");
     if (mrp.trim() && (!Number.isFinite(mrpPaise) || mrpPaise <= pricePaise))
       return toast.error("MRP must be higher than the price, or empty.");
     if (!Number.isFinite(minutes) || minutes < 5) return toast.error("Delivery time must be at least 5 minutes.");
@@ -239,7 +241,7 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
           description="When on, the product is listed on the website and can be bought."
         />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Price (₹)" required htmlFor="rs-price">
+          <Field label="Price (₹)" hint="0 = free: no payment, the report is made at once." required htmlFor="rs-price">
             <Input id="rs-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
           <Field label="MRP (₹)" hint="Optional. Only a real earlier price." htmlFor="rs-mrp">
@@ -322,6 +324,7 @@ const STATUSES: ReportOrderStatus[] = [
   "ready",
   "refund_pending",
   "refunded",
+  "failed",
 ];
 
 function OrdersTab() {
@@ -507,7 +510,7 @@ function OrderDetail({
             Check payment with Razorpay
           </Button>
         )}
-        {(s === "ready" || s === "generating" || s === "paid") && (
+        {(s === "ready" || s === "generating" || s === "paid" || s === "failed") && (
           <Button size="sm" variant="secondary" loading={act.isPending} onClick={() => act.mutate("regenerate")}>
             Build again
           </Button>
@@ -517,7 +520,9 @@ function OrderDetail({
             Resend email
           </Button>
         )}
-        {(s === "paid" || s === "generating" || s === "ready" || s === "refund_pending") && !askRefund && (
+        {order.amount_paise > 0 &&
+          (s === "paid" || s === "generating" || s === "ready" || s === "refund_pending") &&
+          !askRefund && (
           <Button size="sm" variant="danger" onClick={() => setAskRefund(true)}>
             Refund in full
           </Button>
