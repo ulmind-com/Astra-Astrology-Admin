@@ -235,6 +235,13 @@ export default function AbuseReportsPage() {
         evidence, determine case resolution, and can immediately restore client booking privileges when appropriate.
       </Alert>
 
+      {error && (
+        <Alert tone="error" className="mb-6">
+          <strong>Unable to load abuse reports:</strong>{" "}
+          {error instanceof Error ? error.message : "An unexpected error occurred."}
+        </Alert>
+      )}
+
       {/* Top Metric Cards */}
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Card className="border-border">

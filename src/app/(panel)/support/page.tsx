@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 
+import { Alert, Pagination } from "@/components/ui";
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import { playNavFeedback } from "@/lib/sound";
@@ -103,6 +104,7 @@ export default function AdminSupportPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(
     null
   );
@@ -124,10 +126,11 @@ export default function AdminSupportPage() {
   const {
     data: ticketData,
     isLoading,
+    error,
     refetch,
     isRefetching,
   } = useQuery<{ items: SupportTicket[]; meta: Record<string, unknown> }>({
-    queryKey: ["admin", "support", "list", statusFilter, categoryFilter, search],
+    queryKey: ["admin", "support", "list", statusFilter, categoryFilter, search, page],
     queryFn: () =>
       api.get<{ items: SupportTicket[]; meta: Record<string, unknown> }>(
         endpoints.support.adminTickets,
@@ -136,7 +139,8 @@ export default function AdminSupportPage() {
             status: statusFilter,
             category: categoryFilter,
             search: search.trim() || undefined,
-            limit: 50,
+            page,
+            limit: 25,
           },
         }
       ),
@@ -490,6 +494,11 @@ export default function AdminSupportPage() {
       </div>
 
       {/* ── 4. Main Tickets Table Display ── */}
+      {error && (
+        <Alert tone="error">
+          {error instanceof Error ? error.message : "Failed to load support tickets."}
+        </Alert>
+      )}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center rounded-[28px] bg-white py-20 px-4 text-center border border-slate-100/90 shadow-sm">
           <RefreshCw className="size-8 text-[#D97706] animate-spin mb-3" />
@@ -647,6 +656,21 @@ export default function AdminSupportPage() {
               </tbody>
             </table>
           </div>
+          {Number(ticketData?.meta?.total_pages ?? 1) > 1 && (
+            <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+              <Pagination
+                meta={{
+                  page: Number(ticketData?.meta?.page ?? page),
+                  limit: Number(ticketData?.meta?.limit ?? 25),
+                  total: Number(ticketData?.meta?.total ?? tickets.length),
+                  total_pages: Number(ticketData?.meta?.total_pages ?? 1),
+                  has_prev: Boolean(ticketData?.meta?.has_prev),
+                  has_next: Boolean(ticketData?.meta?.has_next),
+                }}
+                onPage={setPage}
+              />
+            </div>
+          )}
         </div>
       )}
 

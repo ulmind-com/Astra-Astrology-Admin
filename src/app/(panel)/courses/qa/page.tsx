@@ -31,6 +31,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import {
+  Alert,
   Avatar,
   Badge,
   Button,
@@ -48,7 +49,7 @@ import { courseAdminApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { AdminCourseQuestion, AdminCourseQuestionAnswer, CourseAdminItem } from "@/types";
 
-export default function GurukulQAPage() {
+function GurukulQAContent() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
 
@@ -722,6 +723,12 @@ export default function GurukulQAPage() {
         </div>
       )}
 
+      {error && (
+        <Alert tone="error">
+          {error instanceof Error ? error.message : "Failed to load student questions."}
+        </Alert>
+      )}
+
       {/* Delete Question Confirmation */}
       <ConfirmModal
         open={Boolean(deletingQuestionId)}
@@ -738,5 +745,13 @@ export default function GurukulQAPage() {
         loading={deleteQuestionMutation.isPending}
       />
     </div>
+  );
+}
+
+export default function GurukulQAPage() {
+  return (
+    <React.Suspense fallback={<LoadingBlock label="Loading Gurukul Q&A…" />}>
+      <GurukulQAContent />
+    </React.Suspense>
   );
 }

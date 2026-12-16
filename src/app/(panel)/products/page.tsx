@@ -194,7 +194,7 @@ export default function ProductsPage() {
       queryClient.invalidateQueries({ queryKey: ["shop_products"] });
       queryClient.invalidateQueries({ queryKey: ["shop_inventory"] });
       queryClient.invalidateQueries({ queryKey: ["shop_categories"] });
-      toast.success("Product deleted and its images were purged from Cloudinary.");
+      toast.success("Product deactivated and archived from the active catalog.");
       setProductToDelete(null);
     },
     onError: (err: any) => {

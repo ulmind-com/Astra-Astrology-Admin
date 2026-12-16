@@ -1746,7 +1746,7 @@ export default function EarningsPage() {
           p.account_number_masked || (p.account_number_last4 ? `XX${p.account_number_last4}` : ""),
           p.ifsc || "",
           p.upi_id || "",
-          ((p.amount_paise || 0) / 100).toFixed(2),
+          ((p.net_payable_paise ?? p.amount_paise ?? 0) / 100).toFixed(2),
           p.status,
           p.utr_number || "",
           p.requested_at || "",
@@ -2342,6 +2342,7 @@ export default function EarningsPage() {
               {[
                 { id: "all", label: "All Requests" },
                 { id: "pending", label: "⏳ Pending Clearance" },
+                { id: "approved", label: "✓ Approved" },
                 { id: "settled", label: "✅ Settled" },
                 { id: "rejected", label: "❌ Rejected" },
               ].map((tab) => (
@@ -2488,6 +2489,12 @@ export default function EarningsPage() {
                                 Pending
                               </span>
                             )}
+                            {payout.status === "approved" && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold text-blue-700">
+                                <CheckCircle2 className="size-3 text-blue-600" />
+                                Approved
+                              </span>
+                            )}
                             {payout.status === "rejected" && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[10px] font-bold text-rose-700">
                                 Rejected
@@ -2513,7 +2520,7 @@ export default function EarningsPage() {
                               <button
                                 onClick={() =>
                                   setBreakdownTarget({
-                                    userId: payout.astrologer_id || payout.purohit_id || "",
+                                    userId: payout.beneficiary_user_id || payout.astrologer_id || payout.purohit_id || "",
                                     name: specialistName,
                                     type: payout.beneficiary_type || "astrologer",
                                   })
@@ -2873,7 +2880,7 @@ export default function EarningsPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">Decline Payout Request</h3>
-                  <p className="text-xs text-slate-400">Funds will be refunded to astrologer balance</p>
+                  <p className="text-xs text-slate-400">Funds will be refunded to specialist balance</p>
                 </div>
               </div>
               <button
@@ -2887,8 +2894,8 @@ export default function EarningsPage() {
             <div className="mt-4 space-y-4">
               <div className="rounded-2xl bg-rose-50/60 p-3.5 border border-rose-100 text-xs text-rose-900 font-semibold space-y-1">
                 <div className="flex justify-between">
-                  <span>Astrologer:</span>
-                  <span className="font-bold">{rejectPayoutTarget.astrologer_name || "Specialist"}</span>
+                  <span>{rejectPayoutTarget.beneficiary_type === "purohit" ? "Purohit:" : "Astrologer:"}</span>
+                  <span className="font-bold">{rejectPayoutTarget.beneficiary_name || rejectPayoutTarget.astrologer_name || "Specialist"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Amount to Refund:</span>

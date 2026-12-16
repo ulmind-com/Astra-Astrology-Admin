@@ -207,7 +207,7 @@ function ProductEditor({ product, onClose }: { product: AdminReportProduct; onCl
       delivery_minutes: minutes,
       languages,
       allow_unknown_time: unknownTime,
-      cover_image_url: cover.trim() || null,
+      ...(cover.trim() ? { cover_image_url: cover.trim() } : { clear_cover_image: true, cover_image_url: null }),
       title: pick("title"),
       subtitle: pick("subtitle"),
       description: pick("description"),
@@ -481,7 +481,7 @@ function OrderDetail({
           reconcile: "Checked with Razorpay.",
           regenerate: "Report queued again.",
           "resend-email": "Email sent again.",
-          refund: "Refund started.",
+          refund: order.amount_coins ? "Coins refunded to buyer wallet." : "Refund started.",
         }[action],
       );
       onChanged(updated);
@@ -549,7 +549,9 @@ function OrderDetail({
         )}
         {((order.amount_paise > 0 &&
           (s === "paid" || s === "generating" || s === "ready" || s === "refund_pending")) ||
-          (Boolean(order.amount_coins) && order.coins_charged && s === "ready")) &&
+          (Boolean(order.amount_coins) &&
+            order.coins_charged &&
+            (s === "paid" || s === "generating" || s === "ready" || s === "refund_pending" || s === "failed"))) &&
           !askRefund && (
           <Button size="sm" variant="danger" onClick={() => setAskRefund(true)}>
             Refund in full
@@ -559,7 +561,11 @@ function OrderDetail({
 
       {askRefund && (
         <div className="mt-4 space-y-3 rounded-xl border border-danger/30 p-4">
-          <Field label="Reason (sent to Razorpay, kept on the order)" htmlFor="rs-reason" required>
+          <Field
+            label={order.amount_coins ? "Reason (kept on the order)" : "Reason (sent to Razorpay, kept on the order)"}
+            htmlFor="rs-reason"
+            required
+          >
             <Textarea
               id="rs-reason"
               rows={2}

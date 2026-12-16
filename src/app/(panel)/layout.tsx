@@ -12,7 +12,11 @@ function allowedRolesForPath(pathname: string): UserRole[] {
   if (pathname.startsWith("/purohit-dashboard")) {
     return ["purohit", "admin", "super_admin"];
   }
-  if (pathname === "/me/password" || pathname.startsWith("/earnings")) {
+  if (
+    pathname === "/me/password" ||
+    pathname === "/me/passkeys" ||
+    pathname.startsWith("/earnings")
+  ) {
     return ["astrologer", "purohit", "admin", "super_admin"];
   }
   if (

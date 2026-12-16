@@ -55,7 +55,6 @@ export default function DashboardPage() {
   const { ready } = useRequireAuth({ roles: ["admin", "super_admin"], signInPath: "/login" });
 
   // Interactive UI States
-  const [dateFilter, setDateFilter] = React.useState<"today" | "week" | "month" | "year">("year");
   const [activeBarIdx, setActiveBarIdx] = React.useState<number | null>(0);
   const [activeBubble, setActiveBubble] = React.useState<string | null>(null);
   const [activeRing, setActiveRing] = React.useState<string | null>(null);
@@ -280,30 +279,9 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Date Filter Tabs */}
-          <div className="flex items-center rounded-2xl bg-white p-1 shadow-sm border border-slate-100">
-            {(["today", "week", "month", "year"] as const).map((filter) => (
-              <button
-                key={filter}
-                onClick={() => {
-                  playNavFeedback();
-                  setDateFilter(filter);
-                }}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold capitalize transition-all duration-200 cursor-pointer ${
-                  dateFilter === filter
-                    ? "bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                {filter === "week"
-                  ? "This Week"
-                  : filter === "month"
-                  ? "This Month"
-                  : filter === "year"
-                  ? "This Year"
-                  : "Today"}
-              </button>
-            ))}
+          {/* Scope Pill */}
+          <div className="hidden sm:flex items-center rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-slate-600 shadow-sm">
+            Live Platform Overview
           </div>
 
           {/* Refresh Button */}

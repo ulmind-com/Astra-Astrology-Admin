@@ -19,6 +19,7 @@ import { startAuthentication } from "@simplewebauthn/browser";
 import { Alert, Year } from "@/components/ui";
 import { UlmindCredit } from "@/components/ulmind-credit";
 import { authApi, passkeyApi } from "@/lib/api";
+import { homeRouteForRole } from "@/lib/auth-routes";
 import { ApiError } from "@/lib/api/client";
 import { apiBase } from "@/lib/env";
 import { playNavFeedback } from "@/lib/sound";
@@ -222,14 +223,12 @@ function LoginForm() {
       signIn(result);
       if (result.user.role === "purohit") {
         toast.success(`Welcome back, Purohit ${result.user.first_name}!`);
-        router.replace("/purohit-dashboard");
       } else if (result.user.role === "astrologer") {
         toast.success(`Welcome back, Astrologer ${result.user.first_name}!`);
-        router.replace("/me");
       } else {
-        toast.success(`Signed in as Super Admin ${result.user.first_name}`);
-        router.replace("/dashboard");
+        toast.success(`Signed in as ${result.user.role === "super_admin" ? "Super Admin" : "Admin"} ${result.user.first_name}`);
       }
+      router.replace(homeRouteForRole(result.user.role));
     } catch (caught) {
       setError(caught as ApiError);
     } finally {
@@ -266,11 +265,7 @@ function LoginForm() {
 
       toast.success(`Welcome back, ${result.user.first_name}!`, { id: "passkey-login" });
       signIn(result);
-      if (result.user.role === "astrologer") {
-        router.replace("/me");
-      } else {
-        router.replace("/dashboard");
-      }
+      router.replace(homeRouteForRole(result.user.role));
     } catch (caught: any) {
       if (caught.name === "NotAllowedError") {
         toast.error("Fingerprint verification was cancelled or timed out.", { id: "passkey-login" });

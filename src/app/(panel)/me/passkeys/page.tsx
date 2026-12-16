@@ -33,6 +33,7 @@ import {
   Input,
   LoadingBlock,
 } from "@/components/ui";
+import { homeRouteForRole } from "@/lib/auth-routes";
 import { passkeyApi, type PasskeyInfo } from "@/lib/api";
 import { ApiError } from "@/lib/api/client";
 import { playNavFeedback } from "@/lib/sound";
@@ -137,11 +138,11 @@ export default function PasskeysSecurityPage() {
         action={
           <div className="flex items-center gap-2">
             <Link
-              href="/me"
+              href={homeRouteForRole(user?.role)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border/80 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" />
-              Back to Profile
+              {user?.role === "astrologer" ? "Back to Profile" : "Back to Dashboard"}
             </Link>
           </div>
         }

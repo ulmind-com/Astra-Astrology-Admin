@@ -43,6 +43,7 @@ import { toast } from "sonner";
 
 import { PanelHeader } from "@/components/layout/panel-shell";
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -53,6 +54,7 @@ import {
   Input,
   LoadingBlock,
   Modal,
+  Pagination,
   Select,
 } from "@/components/ui";
 import { shopAdminApi } from "@/lib/api";
@@ -173,12 +175,15 @@ export default function AdminOrdersPage() {
 
   // Search debounce
   React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 350);
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
     return () => clearTimeout(t);
   }, [search]);
 
   // Fetch Orders Query
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["admin_shop_orders", page, activeTab, paymentFilter, debouncedSearch],
     queryFn: async () => {
       let statusParam: string | undefined = undefined;
@@ -526,11 +531,14 @@ export default function AdminOrdersPage() {
             </div>
 
             <div className="w-full sm:w-48 shrink-0">
-              <Select
-                value={paymentFilter}
-                onChange={(e) => setPaymentFilter(e.target.value)}
-                className="text-xs"
-              >
+            <Select
+              value={paymentFilter}
+              onChange={(e) => {
+                setPaymentFilter(e.target.value);
+                setPage(1);
+              }}
+              className="text-xs"
+            >
                 <option value="all">All Payment Methods</option>
                 <option value="paid">Online Paid (Razorpay)</option>
                 <option value="pending">Cash on Delivery (Pending)</option>
@@ -539,6 +547,12 @@ export default function AdminOrdersPage() {
           </div>
         </CardBody>
       </Card>
+
+      {error && (
+        <Alert tone="error">
+          {(error as ApiError)?.message || "Failed to load shop orders."}
+        </Alert>
+      )}
 
       {/* ------------------------------------------------------------------- */}
       {/* 3. Orders Table */}
@@ -688,7 +702,13 @@ export default function AdminOrdersPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => window.open(`${apiBase}/admin/shop/orders/${order.id}/invoice/html?print=true`, "_blank")}
+                            onClick={() => {
+                              void import("@/lib/api/client").then(({ openAuthorizedHtml }) =>
+                                openAuthorizedHtml(`/admin/shop/orders/${order.id}/invoice/html`, { print: true }).catch(
+                                  (err: any) => toast.error(err?.message || "Failed to load invoice."),
+                                ),
+                              );
+                            }}
                             title="Print GST Invoice / Packing Slip"
                             className="h-8 text-xs font-bold text-amber-800 border-amber-300 hover:bg-amber-50"
                           >
@@ -713,6 +733,21 @@ export default function AdminOrdersPage() {
             </tbody>
           </table>
         </div>
+        {totalCount > 25 && (
+          <div className="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/40">
+            <Pagination
+              meta={{
+                page,
+                limit: 25,
+                total: totalCount,
+                total_pages: Math.max(1, Math.ceil(totalCount / 25)),
+                has_prev: page > 1,
+                has_next: page * 25 < totalCount,
+              }}
+              onPage={setPage}
+            />
+          </div>
+        )}
       </Card>
 
       {/* ------------------------------------------------------------------- */}
@@ -760,7 +795,13 @@ export default function AdminOrdersPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => window.open(`${apiBase}/admin/shop/orders/${selectedOrder.id}/invoice/html?print=true`, "_blank")}
+                  onClick={() => {
+                    void import("@/lib/api/client").then(({ openAuthorizedHtml }) =>
+                      openAuthorizedHtml(`/admin/shop/orders/${selectedOrder.id}/invoice/html`, { print: true }).catch(
+                        (err: any) => toast.error(err?.message || "Failed to load invoice."),
+                      ),
+                    );
+                  }}
                   className="text-xs font-bold border-amber-300 text-amber-800 hover:bg-amber-50"
                 >
                   <Printer className="size-3.5 mr-1 text-amber-600" />
@@ -1192,10 +1233,17 @@ export default function AdminOrdersPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => {
+                      const esc = (v: unknown) =>
+                        String(v ?? "")
+                          .replace(/&/g, "&amp;")
+                          .replace(/</g, "&lt;")
+                          .replace(/>/g, "&gt;")
+                          .replace(/"/g, "&quot;")
+                          .replace(/'/g, "&#39;");
                       const printContent = `
                         <html>
                           <head>
-                            <title>Shipping Label - ${selectedOrder.order_number}</title>
+                            <title>Shipping Label - ${esc(selectedOrder.order_number)}</title>
                             <style>
                               body { font-family: sans-serif; padding: 20px; font-size: 13px; max-width: 500px; margin: auto; border: 2px dashed #444; border-radius: 8px; }
                               h2 { margin: 0 0 5px 0; font-size: 18px; }
@@ -1207,16 +1255,16 @@ export default function AdminOrdersPage() {
                           <body>
                             <h2>DIVINLINK SACRED REMEDIES</h2>
                             <p><b>From:</b> DivinLink Kashi Consecration Hub, Varanasi, UP - 221001</p>
-                            <p><b>Order ID:</b> #${selectedOrder.order_number} | <b>Courier:</b> ${courierPartner} | <b>AWB:</b> ${awbNumber || 'PENDING'}</p>
+                            <p><b>Order ID:</b> #${esc(selectedOrder.order_number)} | <b>Courier:</b> ${esc(courierPartner)} | <b>AWB:</b> ${esc(awbNumber || "PENDING")}</p>
                             <div class="to">
                               <span class="badge">CONSECRATED VEDIC SHIPMENT</span>
                               <p><b>Deliver To:</b><br/>
-                              ${selectedOrder.shipping_address?.recipient_name}<br/>
-                              ${selectedOrder.shipping_address?.street_address}<br/>
-                              ${selectedOrder.shipping_address?.city}, ${selectedOrder.shipping_address?.state} - <b>${selectedOrder.shipping_address?.pincode}</b><br/>
-                              Phone: ${selectedOrder.shipping_address?.phone_number || selectedOrder.user_phone}</p>
+                              ${esc(selectedOrder.shipping_address?.recipient_name)}<br/>
+                              ${esc(selectedOrder.shipping_address?.street_address)}<br/>
+                              ${esc(selectedOrder.shipping_address?.city)}, ${esc(selectedOrder.shipping_address?.state)} - <b>${esc(selectedOrder.shipping_address?.pincode)}</b><br/>
+                              Phone: ${esc(selectedOrder.shipping_address?.phone_number || selectedOrder.user_phone)}</p>
                             </div>
-                            ${selectedOrder.sankalpa?.gotra ? `<p><b>Devotee Gotra:</b> ${selectedOrder.sankalpa.gotra}</p>` : ''}
+                            ${selectedOrder.sankalpa?.gotra ? `<p><b>Devotee Gotra:</b> ${esc(selectedOrder.sankalpa.gotra)}</p>` : ""}
                             <div class="footer">
                               ⚠️ FRAGILE CONSECRATED ITEM: Contains Vedic Rudraksha Beads, Crystal Plate & Holy Ganga Jal. Handle with divine care.
                             </div>

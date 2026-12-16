@@ -180,7 +180,15 @@ export type WalletBalance = S["WalletBalance"];
 export type WalletSummary = S["WalletSummary"];
 export type WalletTransaction = S["TransactionOut"];
 export type TransactionDirection = S["TransactionDirection"];
-export type TransactionReason = S["TransactionReason"];
+export type TransactionReason =
+  | S["TransactionReason"]
+  | "appointment_hold"
+  | "appointment_release"
+  | "appointment_balance"
+  | "feature_usage"
+  | "shop_cashback"
+  | "shop_purchase"
+  | "shop_cashback_reversal";
 export type RechargeOptions = S["RechargeOptions"];
 export type RechargePack = S["RechargePack"];
 export type CreateOrderResponse = S["CreateOrderResponse"];
@@ -204,6 +212,13 @@ export const TRANSACTION_REASON_LABELS: Record<TransactionReason, string> = {
   payout: "Payout",
   reversal: "Reversal",
   appointment_deposit: "Appointment booking",
+  appointment_hold: "Appointment hold",
+  appointment_release: "Appointment release",
+  appointment_balance: "Appointment balance",
+  feature_usage: "Feature usage",
+  shop_cashback: "Shop cashback",
+  shop_purchase: "Shop purchase",
+  shop_cashback_reversal: "Cashback reversal",
 };
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentOrderStatus, string> = {
@@ -423,6 +438,7 @@ export interface AstrologerEarningsBalance {
 
 export interface AstrologerPayoutRecord {
   id: string;
+  beneficiary_user_id?: string | null;
   astrologer_id?: string | null;
   purohit_id?: string | null;
   beneficiary_type?: "astrologer" | "purohit";
@@ -1048,8 +1064,11 @@ export interface CourseAdminItem {
   average_rating: number;
   rating_count: number;
   is_featured: boolean;
+  is_published?: boolean;
   certificate_enabled: boolean;
   access_duration_days?: number | null;
+  promo_video_url?: string | null;
+  promo_video_provider?: string;
 }
 
 export interface CourseAdminInput {

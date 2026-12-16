@@ -77,8 +77,7 @@ export default function NewAstrologerPage() {
   });
 
   const [skills, setSkills] = React.useState<Skill[]>([
-    "vedic" as Skill,
-    "kundli" as Skill,
+    "vedic_astrology" as Skill,
   ]);
   const [modes, setModes] = React.useState<ConsultationMode[]>([
     "chat",

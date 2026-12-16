@@ -41,6 +41,7 @@ export interface AdminReportProductUpdate {
   allow_unknown_time?: boolean;
   delivery_minutes?: number;
   cover_image_url?: string | null;
+  clear_cover_image?: boolean;
   active?: boolean;
   sort?: number;
 }

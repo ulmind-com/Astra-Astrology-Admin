@@ -539,6 +539,7 @@ function PalmRuleRow({
     (source.trim() || null) !== (rule.source || null) ||
     parseInt(priority, 10) !== rule.priority ||
     isDefault !== rule.is_default ||
+    requiresStr !== (rule.requires || []).join(", ") ||
     bands !== JSON.stringify(rule.conditions, null, 2);
 
   return (

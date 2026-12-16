@@ -42,7 +42,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { homeRouteForRole } from "@/lib/auth-routes";
 import * as React from "react";
 
 import { AppointmentReminder } from "@/components/appointments/reminder";
@@ -121,6 +122,7 @@ const ADMIN_TOOLS_NAV: NavItem[] = [
 
 export function PanelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, signOut } = useAuth();
   const [open, setOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
@@ -581,26 +583,25 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                 </button>
 
                 {searchOpen && (
-                  <div className="absolute right-0 top-13 z-50 w-72 rounded-2xl bg-white dark:bg-[#1d1a1c] p-3 shadow-2xl border border-stone-200/80 dark:border-stone-800 animate-in fade-in zoom-in-95">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const input = e.currentTarget.querySelector("input");
+                      const q = input?.value.trim() || "";
+                      setSearchOpen(false);
+                      router.push(q ? `/astrologers?search=${encodeURIComponent(q)}` : "/astrologers");
+                    }}
+                    className="absolute right-0 top-13 z-50 w-72 rounded-2xl bg-white dark:bg-[#1d1a1c] p-3 shadow-2xl border border-stone-200/80 dark:border-stone-800 animate-in fade-in zoom-in-95"
+                  >
                     <input
                       type="text"
-                      placeholder="Search astrologers, wallets, reports..."
+                      placeholder="Search astrologers by name and press Enter..."
                       autoFocus
                       className="w-full rounded-xl bg-stone-50 dark:bg-stone-800/80 px-3.5 py-2 text-xs font-medium text-stone-800 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#f39419]"
                     />
-                  </div>
+                  </form>
                 )}
               </div>
-
-              {/* Notification Circular Button */}
-              <button
-                onClick={() => playNavFeedback()}
-                aria-label="Notifications"
-                className="relative flex size-11 items-center justify-center rounded-full bg-white dark:bg-[#1d1a1c] shadow-[0_4px_16px_rgba(110,60,50,0.05)] border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-300 transition-all hover:bg-amber-50/50 dark:hover:bg-stone-800 hover:border-amber-400 hover:scale-105 active:scale-95 cursor-pointer"
-              >
-                <Bell className="size-4.5 text-stone-600 dark:text-stone-400" />
-                <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-[#ff4d5e] ring-2 ring-white dark:ring-[#1d1a1c]" />
-              </button>
 
               {/* User Profile Pill */}
               <div className="relative">
@@ -613,16 +614,38 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                 >
                   <Avatar
                     src={user?.avatar_url}
-                    name={user?.full_name || (user?.role === "astrologer" ? "Astrologer" : user?.role === "purohit" ? "Vedic Purohit" : "Super Admin")}
+                    name={
+                      user?.full_name ||
+                      (user?.role === "astrologer"
+                        ? "Astrologer"
+                        : user?.role === "purohit"
+                          ? "Vedic Purohit"
+                          : user?.role === "super_admin"
+                            ? "Super Admin"
+                            : "Admin")
+                    }
                     size="sm"
                     className="size-8 rounded-full object-cover"
                   />
                   <div className="text-left">
                     <p className="text-xs font-extrabold text-stone-900 dark:text-stone-100 leading-none">
-                      {user?.full_name || (user?.role === "astrologer" ? "Astrologer" : user?.role === "purohit" ? "Vedic Purohit" : "Super Admin")}
+                      {user?.full_name ||
+                        (user?.role === "astrologer"
+                          ? "Astrologer"
+                          : user?.role === "purohit"
+                            ? "Vedic Purohit"
+                            : user?.role === "super_admin"
+                              ? "Super Admin"
+                              : "Admin")}
                     </p>
                     <p className="mt-0.5 text-[10px] font-semibold text-stone-400 dark:text-stone-500 leading-none">
-                      {user?.role === "astrologer" ? "Astrologer" : user?.role === "purohit" ? "Vedic Purohit" : "Super Admin"}
+                      {user?.role === "astrologer"
+                        ? "Astrologer"
+                        : user?.role === "purohit"
+                          ? "Vedic Purohit"
+                          : user?.role === "super_admin"
+                            ? "Super Admin"
+                            : "Admin"}
                     </p>
                   </div>
                 </button>
@@ -631,20 +654,29 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                   <div className="absolute right-0 top-13 z-50 w-52 rounded-2xl bg-white dark:bg-[#1d1a1c] p-2 shadow-2xl border border-stone-200/80 dark:border-stone-800 animate-in fade-in zoom-in-95">
                     <div className="px-3 py-2 border-b border-stone-100 dark:border-stone-800">
                       <p className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
-                        {user?.full_name || (user?.role === "purohit" ? "Vedic Purohit" : "Super Admin")}
+                        {user?.full_name ||
+                          (user?.role === "purohit"
+                            ? "Vedic Purohit"
+                            : user?.role === "super_admin"
+                              ? "Super Admin"
+                              : "Admin")}
                       </p>
                       <p className="text-[10px] text-stone-400 truncate">
-                        {user?.email || "astroapp26@gmail.com"}
+                        {user?.email || ""}
                       </p>
                     </div>
 
                     <Link
-                      href={user?.role === "purohit" ? "/purohit-dashboard" : "/me"}
+                      href={homeRouteForRole(user?.role)}
                       onClick={() => setShowProfileMenu(false)}
                       className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 transition-colors"
                     >
                       <UserRound className="size-3.5 text-amber-600" />
-                      {user?.role === "purohit" ? "Purohit Dashboard" : "My Profile"}
+                      {user?.role === "purohit"
+                        ? "Purohit Dashboard"
+                        : user?.role === "astrologer"
+                          ? "My Profile"
+                          : "Dashboard"}
                     </Link>
 
                     <Link

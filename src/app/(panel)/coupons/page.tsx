@@ -28,6 +28,7 @@ import { toast } from "sonner";
 
 import { PanelHeader } from "@/components/layout/panel-shell";
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -35,6 +36,7 @@ import {
   Field,
   Input,
   LoadingBlock,
+  Pagination,
   Select,
   Switch,
 } from "@/components/ui";
@@ -97,12 +99,15 @@ export default function CouponsPage() {
 
   // Debounce search
   React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 350);
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
     return () => clearTimeout(t);
   }, [search]);
 
   // Fetch Coupons Query
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["admin_shop_coupons", page, activeTab, debouncedSearch],
     queryFn: async () => {
       let isActiveParam: boolean | undefined = undefined;
@@ -591,6 +596,26 @@ export default function CouponsPage() {
             );
           })}
         </div>
+      )}
+
+      {totalCount > 50 && (
+        <Pagination
+          meta={{
+            page,
+            limit: 50,
+            total: totalCount,
+            total_pages: Math.max(1, Math.ceil(totalCount / 50)),
+            has_prev: page > 1,
+            has_next: page * 50 < totalCount,
+          }}
+          onPage={setPage}
+        />
+      )}
+
+      {error && (
+        <Alert tone="error">
+          {(error as ApiError)?.message || "Failed to load coupons."}
+        </Alert>
       )}
 
       {/* ------------------------------------------------------------------- */}

@@ -444,10 +444,10 @@ export default function WalletsPage() {
                     {/* INR Equivalent Column */}
                     <td className="py-4 px-4 text-right whitespace-nowrap">
                       <span className="font-extrabold text-slate-900 text-xs">
-                        ₹{formatCoins(wallet.balance_coins)}
+                        ₹{((wallet.balance_coins || 0) / (settings?.coins_per_rupee || 1)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
                       </span>
                       <span className="text-[10px] font-semibold text-slate-400 block">
-                        at 1:1 rate
+                        at {settings?.coins_per_rupee || 1}:1 rate
                       </span>
                     </td>
 

@@ -101,7 +101,7 @@ function buildPageMeta(total: number, page: number, limit: number, pages: number
   };
 }
 
-export default function CourseEnrollmentsAdminPage() {
+function CourseEnrollmentsAdminContent() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const initialCourseId = searchParams.get("course_id") || "";
@@ -1204,5 +1204,13 @@ export default function CourseEnrollmentsAdminPage() {
         tone="danger"
       />
     </div>
+  );
+}
+
+export default function CourseEnrollmentsAdminPage() {
+  return (
+    <React.Suspense fallback={<LoadingBlock label="Loading course enrollments…" />}>
+      <CourseEnrollmentsAdminContent />
+    </React.Suspense>
   );
 }

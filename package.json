@@ -9,7 +9,7 @@
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "NODE_OPTIONS=--max-old-space-size=4096 eslint src/"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

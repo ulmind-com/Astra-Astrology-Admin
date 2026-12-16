@@ -175,7 +175,7 @@ export default function AppointmentsPage() {
     }
   }, [queryClient]);
 
-  const { data: bookings } = useQuery({ ...SCHEDULE_QUERY, select: scheduleItems });
+  const { data: bookings } = useQuery({ ...SCHEDULE_QUERY, select: scheduleItems, enabled: isAstrologer });
   const upcomingCount = (bookings ?? []).filter(isUpcoming).length;
 
   if (!isAstrologer) {
@@ -363,11 +363,13 @@ function AppointmentHero({
   activeTab?: AppointmentPortalTab;
   onSelectTab?: (tab: AppointmentPortalTab) => void;
 }) {
+  const { user } = useAuth();
+  const isAstrologer = user?.role === "astrologer";
   const queryClient = useQueryClient();
-  const { data: card } = useQuery({ queryKey: CARD_KEY, queryFn: () => appointmentApi.card() });
-  const { data: windows } = useQuery({ queryKey: WINDOWS_KEY, queryFn: () => appointmentApi.windows() });
-  const { data: bookings } = useQuery({ ...SCHEDULE_QUERY, select: scheduleItems });
-  const { data: profile } = useQuery({ queryKey: ["astrologer", "me"], queryFn: () => astrologerApi.me() });
+  const { data: card } = useQuery({ queryKey: CARD_KEY, queryFn: () => appointmentApi.card(), enabled: isAstrologer });
+  const { data: windows } = useQuery({ queryKey: WINDOWS_KEY, queryFn: () => appointmentApi.windows(), enabled: isAstrologer });
+  const { data: bookings } = useQuery({ ...SCHEDULE_QUERY, select: scheduleItems, enabled: isAstrologer });
+  const { data: profile } = useQuery({ queryKey: ["astrologer", "me"], queryFn: () => astrologerApi.me(), enabled: isAstrologer });
 
   const [openPauseModal, setOpenPauseModal] = React.useState(false);
   const [pauseDuration, setPauseDuration] = React.useState(3);
@@ -2423,7 +2425,11 @@ function Schedule({
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    window.open(appointmentApi.getCertificateHtmlUrl(dossierAppointment.id), "_blank");
+                    void import("@/lib/api/client").then(({ openAuthorizedHtml }) =>
+                      openAuthorizedHtml(`/appointments/${dossierAppointment.id}/certificate/html`).catch(
+                        (err: any) => toast.error(err?.message || "Failed to load certificate."),
+                      ),
+                    );
                   }}
                   className="border-amber-500/30 text-amber-600 hover:bg-amber-50 font-bold text-xs"
                 >

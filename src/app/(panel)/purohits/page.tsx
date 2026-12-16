@@ -98,6 +98,7 @@ export default function AdminPurohitsPage() {
     data: res,
     isLoading,
     isFetching,
+    error: purohitError,
     refetch,
   } = useQuery({
     queryKey: ["admin_purohits"],
@@ -117,6 +118,7 @@ export default function AdminPurohitsPage() {
     data: appRes,
     isLoading: isLoadingApps,
     isFetching: isFetchingApps,
+    error: appError,
     refetch: refetchApps,
   } = useQuery({
     queryKey: ["admin_purohit_applications", appStatusFilter, appSearch],
@@ -274,6 +276,12 @@ export default function AdminPurohitsPage() {
           </div>
         }
       />
+
+      {(purohitError || appError) && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
+          {((purohitError || appError) as Error)?.message || "Failed to load purohit records."}
+        </div>
+      )}
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">

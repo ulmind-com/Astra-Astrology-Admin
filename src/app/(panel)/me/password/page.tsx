@@ -25,6 +25,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { Alert, Avatar, Button } from "@/components/ui";
+import { homeRouteForRole } from "@/lib/auth-routes";
 import { authApi } from "@/lib/api";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ export default function ChangePasswordPage() {
     onSuccess: async () => {
       toast.success("Master password updated successfully!");
       await queryClient.invalidateQueries({ queryKey: ["astrologer", "me"] });
-      router.push("/me");
+      router.push(homeRouteForRole(user?.role));
     },
     onError: (error: ApiError) => {
       if (error.status !== 422) {
@@ -108,13 +109,13 @@ export default function ChangePasswordPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <Link
-            href="/me"
+            href={homeRouteForRole(user?.role)}
             className="group inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-amber-600 transition-colors"
           >
             <span className="flex size-6 items-center justify-center rounded-lg bg-white border border-slate-200/80 shadow-xs group-hover:bg-amber-50 group-hover:border-amber-200 transition-all">
               <ArrowLeft className="size-3.5 stroke-[2.5]" />
             </span>
-            <span>Back to Astrologer Profile</span>
+            <span>{user?.role === "astrologer" ? "Back to Astrologer Profile" : "Back to Dashboard"}</span>
           </Link>
           <div className="flex items-center gap-3 pt-1">
             <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900">

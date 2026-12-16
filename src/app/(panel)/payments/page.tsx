@@ -130,6 +130,7 @@ export default function PaymentsPage() {
   const reconcile = useMutation({
     mutationFn: (orderId: string) => adminWalletApi.reconcilePayment(orderId),
     onSuccess: (order) => {
+      setPreviewOrder((prev) => (prev && prev.id === order.id ? { ...prev, ...order } : prev));
       void queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
       toast.success(
         `Order verified: Status is ${PAYMENT_STATUS_LABELS[order.status]}.`

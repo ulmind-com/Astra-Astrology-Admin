@@ -206,6 +206,12 @@ async function send(path: string, options: Options): Promise<Sent> {
 
   if (response.status === 204) return { response, payload: null };
 
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("text/html")) {
+    const html = await response.text();
+    return { response, payload: html };
+  }
+
   let payload: unknown = null;
   try {
     payload = await response.json();
@@ -307,6 +313,31 @@ export type CursorPage<T> = {
 };
 
 /** Default page size for cursor-paged lists. The backend caps it at 100. */
+export async function fetchAuthorizedHtml(
+  path: string,
+  query?: Record<string, string | number | boolean | undefined>,
+): Promise<string> {
+  const sent = await sendWithRefresh(path, { method: "GET", query, auth: true });
+  if (!sent.response.ok) raise(sent, true);
+  if (typeof sent.payload === "string") return sent.payload;
+  return await sent.response.text();
+}
+
+export async function openAuthorizedHtml(
+  path: string,
+  query?: Record<string, string | number | boolean | undefined>,
+): Promise<void> {
+  const html = await fetchAuthorizedHtml(path, query);
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
+  const win = window.open(blobUrl, "_blank");
+  if (!win) {
+    URL.revokeObjectURL(blobUrl);
+    throw new ApiError("Pop-up blocked. Please allow pop-ups to view printable documents.", 400);
+  }
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+}
+
 export const PAGE_SIZE = 20;
 
 /**
