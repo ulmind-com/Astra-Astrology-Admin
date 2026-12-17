@@ -122,7 +122,7 @@ const DEFAULT_SLIDES: HeroSlideConfig[] = [
     cta_text: "Generate Free Kundli",
     cta_link: "/kundli",
     badge_text: "100% Free & Accurate Kundli",
-    badge_rating: "Swiss Ephemeris",
+    badge_rating: "NASA JPL Ephemeris",
     image_url: "/images/readings-kundli.jpg",
     bg_gradient: "from-[#fff9e6] via-[#fff3cc] to-[#fde5a3]",
     border_color: "border-[#e8ce6b]",

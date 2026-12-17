@@ -56,7 +56,7 @@ const FEATURES: FeatureConfig[] = [
     keyPrefix: "daily_horoscope",
     name: "Daily Horoscope",
     bengaliName: "দৈনিক রাশিফল",
-    description: "Real-time Swiss Ephemeris Moon transit (Gochar) and daily Vedic Panchang.",
+    description: "Real-time NASA JPL Ephemeris Moon transit (Gochar) and daily Vedic Panchang.",
     icon: Sun,
     defaultCoins: 0,
     publicUrl: "https://astra-astrology-web.vercel.app/daily-horoscope",
