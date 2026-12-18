@@ -205,7 +205,7 @@ const DEFAULT_CMS_DATA: HomePageCMSData = {
   ],
   trust_stats: [
     { value: "100%", label: "VERIFIED JYOTISHIS" },
-    { value: "SWISS", label: "EPHEMERIS PRECISION" },
+    { value: "NASA JPL", label: "EPHEMERIS PRECISION" },
     { value: "24×7", label: "PRIVATE & ENCRYPTED" },
   ],
   services_eyebrow: "What we offer",
