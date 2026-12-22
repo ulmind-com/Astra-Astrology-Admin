@@ -235,12 +235,16 @@ export type PlatformSettings = S["PlatformSettingsOut"] & {
   annual_horoscope_enabled?: boolean;
   lal_kitab_coins?: number;
   lal_kitab_enabled?: boolean;
+  lal_kitab_pdf_coins?: number;
+  lal_kitab_pdf_enabled?: boolean;
   kundli_coins?: number;
   kundli_enabled?: boolean;
   kundli_pdf_coins?: number;
   kundli_pdf_enabled?: boolean;
   kundli_matching_coins?: number;
   kundli_matching_enabled?: boolean;
+  kundli_matching_pdf_coins?: number;
+  kundli_matching_pdf_enabled?: boolean;
   kp_calculator_coins?: number;
   kp_calculator_enabled?: boolean;
   dasha_calculator_coins?: number;
@@ -255,8 +259,12 @@ export type PlatformSettings = S["PlatformSettingsOut"] & {
   face_reading_enabled?: boolean;
   numerology_coins?: number;
   numerology_enabled?: boolean;
+  numerology_pdf_coins?: number;
+  numerology_pdf_enabled?: boolean;
   vastu_coins?: number;
   vastu_enabled?: boolean;
+  preview_lock_enabled?: boolean;
+  guest_preview_limit_per_hour?: number;
 };
 
 export interface FeaturePricingItem {
@@ -275,12 +283,16 @@ export interface FeaturePricingUpdate {
   annual_horoscope_enabled?: boolean;
   lal_kitab_coins?: number;
   lal_kitab_enabled?: boolean;
+  lal_kitab_pdf_coins?: number;
+  lal_kitab_pdf_enabled?: boolean;
   kundli_coins?: number;
   kundli_enabled?: boolean;
   kundli_pdf_coins?: number;
   kundli_pdf_enabled?: boolean;
   kundli_matching_coins?: number;
   kundli_matching_enabled?: boolean;
+  kundli_matching_pdf_coins?: number;
+  kundli_matching_pdf_enabled?: boolean;
   kp_calculator_coins?: number;
   kp_calculator_enabled?: boolean;
   dasha_calculator_coins?: number;
@@ -295,8 +307,12 @@ export interface FeaturePricingUpdate {
   face_reading_enabled?: boolean;
   numerology_coins?: number;
   numerology_enabled?: boolean;
+  numerology_pdf_coins?: number;
+  numerology_pdf_enabled?: boolean;
   vastu_coins?: number;
   vastu_enabled?: boolean;
+  preview_lock_enabled?: boolean;
+  guest_preview_limit_per_hour?: number;
 }
 
 export type CoinRateChange = S["CoinRateChangeOut"];

@@ -82,6 +82,16 @@ const FEATURES: FeatureConfig[] = [
     publicUrl: "https://astra-astrology-web.vercel.app/lal-kitab",
   },
   {
+    id: "lal_kitab_pdf",
+    keyPrefix: "lal_kitab_pdf",
+    name: "Lal Kitab PDF Report",
+    bengaliName: "লাল কিতাব PDF রিপোর্ট",
+    description: "Downloadable 1952 Lal Kitab Teva, Rin, Varshphal & Remedies PDF Dossier (billed separately from Lal Kitab unlock).",
+    icon: FileDown,
+    defaultCoins: 50,
+    publicUrl: "https://www.divinlink.com/lal-kitab",
+  },
+  {
     id: "kundli",
     keyPrefix: "kundli",
     name: "Kundli (Birth Chart)",
@@ -110,6 +120,16 @@ const FEATURES: FeatureConfig[] = [
     icon: HeartHandshake,
     defaultCoins: 20,
     publicUrl: "https://astra-astrology-web.vercel.app/kundli-matching",
+  },
+  {
+    id: "kundli_matching_pdf",
+    keyPrefix: "kundli_matching_pdf",
+    name: "Kundli Matching PDF Report",
+    bengaliName: "বিবাহ মিলন PDF রিপোর্ট",
+    description: "Complete 36-Guna Ashtakoot, Dashakoot, Manglik, Dosha Cancellations & Marriage Remedies PDF Dossier.",
+    icon: FileDown,
+    defaultCoins: 50,
+    publicUrl: "https://www.divinlink.com/kundli-matching",
   },
   {
     id: "kp_calculator",
@@ -182,6 +202,16 @@ const FEATURES: FeatureConfig[] = [
     publicUrl: "https://astra-astrology-web.vercel.app/numerology",
   },
   {
+    id: "numerology_pdf",
+    keyPrefix: "numerology_pdf",
+    name: "Numerology PDF Report",
+    bengaliName: "নিউমারোলজি PDF রিপোর্ট",
+    description: "Downloadable Vedic & Chaldean Numerology, Lo Shu Grid, Name/Mobile Correction & Remedies PDF.",
+    icon: FileDown,
+    defaultCoins: 50,
+    publicUrl: "https://www.divinlink.com/numerology",
+  },
+  {
     id: "vastu",
     keyPrefix: "vastu",
     name: "Vastu Shastra",
@@ -213,10 +243,18 @@ export function FeaturePricingCard({ settings }: { settings: PlatformSettings })
   });
 
   const [fieldError, setFieldError] = React.useState<string | null>(null);
+  const [previewLockEnabled, setPreviewLockEnabled] = React.useState<boolean>(
+    settings.preview_lock_enabled ?? true,
+  );
+  const [guestLimit, setGuestLimit] = React.useState<string>(
+    String(settings.guest_preview_limit_per_hour ?? 5),
+  );
 
   // Sync state if settings change
   React.useEffect(() => {
     if (settings) {
+      setPreviewLockEnabled(settings.preview_lock_enabled ?? true);
+      setGuestLimit(String(settings.guest_preview_limit_per_hour ?? 5));
       setForm((prev) => {
         const next = { ...prev };
         for (const f of FEATURES) {
@@ -282,6 +320,14 @@ export function FeaturePricingCard({ settings }: { settings: PlatformSettings })
       payload[`${f.keyPrefix}_coins`] = coinsNum;
       payload[`${f.keyPrefix}_enabled`] = val.enabled;
     }
+
+    const parsedGuestLimit = Number(guestLimit);
+    if (!guestLimit.trim() || !Number.isInteger(parsedGuestLimit) || parsedGuestLimit < 0 || parsedGuestLimit > 500) {
+      setFieldError("Guest hourly preview limit must be a whole number between 0 and 500.");
+      return;
+    }
+    payload.preview_lock_enabled = previewLockEnabled;
+    payload.guest_preview_limit_per_hour = parsedGuestLimit;
 
     save.mutate(payload);
   }
@@ -375,6 +421,39 @@ export function FeaturePricingCard({ settings }: { settings: PlatformSettings })
         </div>
 
         {fieldError && <Alert tone="error">{fieldError}</Alert>}
+
+        {/* Preview-Lock & Guest Hourly Rate Limit Controls */}
+        <div className="rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              Free Preview + Blur/Lock Mode (গেস্ট প্রিভিউ ও লক সিস্টেম)
+            </h4>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Allows non-logged-in users to view a limited preview of Kundli, Matching, Numerology &amp; Lal Kitab while locking deep sections &amp; PDFs behind Login + Coin Unlock.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                Guest Limit / hr:
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={500}
+                step={1}
+                value={guestLimit}
+                onChange={(e) => setGuestLimit(e.target.value)}
+                className="w-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-1.5 text-center text-xs font-black text-slate-900 dark:text-white"
+              />
+            </div>
+            <Switch
+              checked={previewLockEnabled}
+              label={previewLockEnabled ? "Lock Preview On" : "Upfront Gate"}
+              onChange={setPreviewLockEnabled}
+            />
+          </div>
+        </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           <span className="text-xs text-slate-500 dark:text-slate-400">
