@@ -263,6 +263,8 @@ export type PlatformSettings = S["PlatformSettingsOut"] & {
   numerology_pdf_enabled?: boolean;
   vastu_coins?: number;
   vastu_enabled?: boolean;
+  vastu_compass_coins?: number;
+  vastu_compass_enabled?: boolean;
   preview_lock_enabled?: boolean;
   guest_preview_limit_per_hour?: number;
 };
@@ -311,6 +313,8 @@ export interface FeaturePricingUpdate {
   numerology_pdf_enabled?: boolean;
   vastu_coins?: number;
   vastu_enabled?: boolean;
+  vastu_compass_coins?: number;
+  vastu_compass_enabled?: boolean;
   preview_lock_enabled?: boolean;
   guest_preview_limit_per_hour?: number;
 }
