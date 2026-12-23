@@ -221,6 +221,16 @@ const FEATURES: FeatureConfig[] = [
     defaultCoins: 25,
     publicUrl: "https://astra-astrology-web.vercel.app/vastu",
   },
+  {
+    id: "vastu_compass",
+    keyPrefix: "vastu_compass",
+    name: "Vastu Compass Zone Analysis",
+    bengaliName: "বাস্তু কম্পাস জোন বিশ্লেষণ",
+    description: "16-zone reading of every room and object on the live compass, from the client's Vastu texts. One charge unlocks all categories for the rest of the day (IST). The compass itself stays free.",
+    icon: Compass,
+    defaultCoins: 10,
+    publicUrl: "https://www.divinlink.com/vastu",
+  },
 ];
 
 export function FeaturePricingCard({ settings }: { settings: PlatformSettings }) {
