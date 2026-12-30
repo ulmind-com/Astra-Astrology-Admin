@@ -43,23 +43,27 @@ const KEY = ["admin", "face-rules"] as const;
 const FEATURE_ORDER = [
   "face_shape",
   "forehead",
+  "forehead_lines",
   "eyebrows",
   "eyes",
   "nose",
   "lips",
   "chin",
   "cheeks",
+  "ears",
 ];
 
 const FEATURE_LABELS: Record<string, string> = {
   face_shape: "Face shape",
   forehead: "Forehead",
+  forehead_lines: "Forehead lines",
   eyebrows: "Eyebrows",
   eyes: "Eyes",
   nose: "Nose",
   lips: "Lips & smile",
   chin: "Chin & jaw",
   cheeks: "Cheeks",
+  ears: "Ears",
 };
 
 export default function FaceRulesPage() {
