@@ -44,6 +44,7 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
+import { LiveNow } from "@/components/live-now";
 import { Avatar, LoadingBlock } from "@/components/ui";
 import { adminApi, healthApi } from "@/lib/api";
 import { playNavFeedback } from "@/lib/sound";
@@ -312,6 +313,8 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      <LiveNow enabled={ready} />
 
       {/* ── DEALDECK 2-COLUMN MASTER DASHBOARD GRID ── */}
       <div className="grid gap-6 xl:grid-cols-12 items-start">

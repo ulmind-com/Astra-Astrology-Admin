@@ -109,6 +109,8 @@ function socketUrl(apiBase: string, token: string | null): string {
   // Same origin and scheme as the API, upgraded to ws/wss.
   const base = apiBase.replace(/^http/, "ws");
   const url = new URL(`${base}/live`);
+  // So the people counted as live are never the staff running this panel.
+  url.searchParams.set("client", "admin");
   if (token) url.searchParams.set("token", token);
   return url.toString();
 }

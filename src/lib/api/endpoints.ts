@@ -139,6 +139,7 @@ export const endpoints = {
     astrologerApplication: (id: string) => `/admin/astrologers/applications/${id}`,
     approveAstrologerApplication: (id: string) => `/admin/astrologers/applications/${id}/approve`,
     rejectAstrologerApplication: (id: string) => `/admin/astrologers/applications/${id}/reject`,
+    liveUsers: "/admin/live-users",
     wallets: "/admin/wallets",
     wallet: (userId: string) => `/admin/wallets/${userId}`,
     walletAdjust: (userId: string) => `/admin/wallets/${userId}/adjust`,

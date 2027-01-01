@@ -98,6 +98,7 @@ import type {
   AdminEnrollmentValidityInput,
 } from "@/types";
 import type { CoPilotBirthDetailsInput, CoPilotSummary } from "@/types/copilot";
+import type { LiveUsers } from "@/types/live-users";
 import type { MilanRoom, MilanRoomSession } from "@/types/milan";
 import type {
   AdminReportOrder,
@@ -371,6 +372,8 @@ export interface PaginatedAbuseReports {
 
 // ------------------------------------------------------------------ admin
 export const adminApi = {
+  liveUsers: () => api.get<LiveUsers>(endpoints.admin.liveUsers),
+
   listAstrologers: (params: { search?: string; skip?: number; limit?: number } = {}) =>
     api.get<AstrologerProfile[]>(endpoints.admin.astrologers, { query: params }),
 
