@@ -8,19 +8,22 @@ export function Switch({
   disabled,
   label,
   description,
+  ariaLabel,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   disabled?: boolean;
   label?: string;
   description?: string;
+  /** Names the switch when its label is drawn elsewhere. */
+  ariaLabel?: string;
 }) {
   const toggle = (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={label ?? ariaLabel}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(

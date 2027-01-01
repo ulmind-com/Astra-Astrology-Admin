@@ -99,6 +99,13 @@ import type {
 } from "@/types";
 import type { CoPilotBirthDetailsInput, CoPilotSummary } from "@/types/copilot";
 import type { LiveUsers } from "@/types/live-users";
+import type {
+  PushKind,
+  PushOverview,
+  PushPreview,
+  PushSettingsPatch,
+  PushTestResult,
+} from "@/types/push";
 import type { MilanRoom, MilanRoomSession } from "@/types/milan";
 import type {
   AdminReportOrder,
@@ -369,6 +376,16 @@ export interface PaginatedAbuseReports {
     has_prev: boolean;
   };
 }
+
+// ----------------------------------------------------- phone notifications
+export const adminPushApi = {
+  get: () => api.get<PushOverview>(endpoints.admin.push),
+  update: (body: PushSettingsPatch) => api.patch<PushOverview>(endpoints.admin.push, body),
+  preview: (body: { email?: string; sign?: number; day?: string }) =>
+    api.post<PushPreview>(endpoints.admin.pushPreview, body),
+  test: (body: { email: string; kind: PushKind }) =>
+    api.post<PushTestResult>(endpoints.admin.pushTest, body),
+};
 
 // ------------------------------------------------------------------ admin
 export const adminApi = {
