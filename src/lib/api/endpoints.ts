@@ -143,6 +143,8 @@ export const endpoints = {
     push: "/admin/push",
     pushPreview: "/admin/push/preview",
     pushTest: "/admin/push/test",
+    pushMessages: "/admin/push/messages",
+    pushMessageTest: "/admin/push/messages/test",
     wallets: "/admin/wallets",
     wallet: (userId: string) => `/admin/wallets/${userId}`,
     walletAdjust: (userId: string) => `/admin/wallets/${userId}/adjust`,

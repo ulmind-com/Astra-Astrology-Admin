@@ -30,9 +30,12 @@ export interface PushOverview {
     with_sign: number;
     with_chart: number;
     switched_off: number;
+    /** Phones an admin's own message goes to. */
+    reach: number;
     iphones_waiting: number;
   };
   runs: { day: string; kind: PushKind; sent: number; failed: number; waiting: number }[];
+  messages: PushMessage[];
 }
 
 export interface PushText {
@@ -55,4 +58,37 @@ export interface PushTestResult extends PushText {
   phones: number;
   sent: number;
   error: string | null;
+}
+
+/** The pages of the App a message may open. */
+export type PushPage =
+  | "app"
+  | "horoscope"
+  | "panchang"
+  | "festivals"
+  | "kundli"
+  | "matching"
+  | "numerology"
+  | "vastu"
+  | "astrologers"
+  | "ai_astrologer"
+  | "purohits"
+  | "reports"
+  | "shop"
+  | "courses"
+  | "wallet";
+
+export interface PushMessageInput {
+  text: Partial<Record<PushLanguage, PushText>>;
+  page: PushPage;
+}
+
+/** A message an admin wrote for everyone. */
+export interface PushMessage extends PushMessageInput {
+  id: string;
+  status: "sending" | "done";
+  sent: number;
+  failed: number;
+  by: string | null;
+  created_at: string;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, CalendarHeart, Orbit, Send, Sparkles, Sun } from "lucide-react";
+import { BellRing, CalendarHeart, Orbit, Send, Sun } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -32,6 +32,9 @@ import type {
   PushSettings,
   PushSettingsPatch,
 } from "@/types/push";
+
+import { MessageCard, MessagesCard } from "./message-card";
+import { LanguageTabs, PhoneNote } from "./parts";
 
 const KINDS: {
   id: PushKind;
@@ -67,12 +70,6 @@ const SHORT: Record<PushKind, string> = {
   chart: "Own chart",
 };
 
-const LANGUAGES: { id: PushLanguage; label: string }[] = [
-  { id: "bn", label: "বাংলা" },
-  { id: "hi", label: "हिन्दी" },
-  { id: "en", label: "English" },
-];
-
 const SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
   "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
@@ -90,6 +87,9 @@ export default function NotificationsPage() {
     queryKey: ["admin", "push"],
     queryFn: adminPushApi.get,
     enabled: ready,
+    // Watches a message go out.
+    refetchInterval: (q) =>
+      q.state.data?.messages.some((m) => m.status === "sending") ? 3000 : false,
   });
 
   return (
@@ -112,6 +112,8 @@ export default function NotificationsPage() {
             </Alert>
           )}
           <Audience audience={data.audience} />
+          <MessageCard reach={data.audience.reach} ready={data.ready} />
+          <MessagesCard messages={data.messages} />
           {/* Remade after each save, so the form always starts from what is stored. */}
           <ScheduleCard key={data.settings.updated_at} settings={data.settings} />
           <PreviewCard />
@@ -186,7 +188,7 @@ function ScheduleCard({ settings }: { settings: PushSettings }) {
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>When to send</CardTitle>
+          <CardTitle>Sent by itself</CardTitle>
           <CardDescription>
             Times follow each phone&apos;s own clock. Turned on or moved after its time has passed,
             a notification starts the next day.
@@ -309,28 +311,7 @@ function PreviewCard() {
             Worked out by the same calculation that sends them. Looking sends nothing.
           </CardDescription>
         </div>
-        <div
-          role="group"
-          aria-label="Language"
-          className="flex rounded-full border border-border bg-surface-muted p-1"
-        >
-          {LANGUAGES.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              aria-pressed={language === l.id}
-              onClick={() => setLanguage(l.id)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-                language === l.id
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {l.label}
-            </button>
-          ))}
-        </div>
+        <LanguageTabs value={language} onChange={setLanguage} />
       </CardHeader>
       <CardBody className="space-y-5 px-5">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.6fr]">
@@ -423,23 +404,7 @@ function PreviewCard() {
                       )}
                     </div>
                     {text ? (
-                      <div
-                        lang={language}
-                        className="rounded-3xl border border-border bg-surface-muted p-4"
-                      >
-                        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span className="flex size-5 items-center justify-center rounded-full bg-brand-600 text-white">
-                            <Sparkles className="size-3" aria-hidden />
-                          </span>
-                          DivinLink
-                        </p>
-                        <p className="mt-2 font-semibold leading-snug text-foreground">
-                          {text.title}
-                        </p>
-                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground/80">
-                          {text.body}
-                        </p>
-                      </div>
+                      <PhoneNote text={text} language={language} />
                     ) : (
                       <p className="rounded-3xl border border-dashed border-border-strong/50 p-4 text-sm text-muted-foreground">
                         Nothing in the coming weeks.
@@ -472,7 +437,7 @@ function RunsCard({ runs }: { runs: PushOverview["runs"] }) {
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Sent in the last 14 days</CardTitle>
+          <CardTitle>Sent by itself in the last 14 days</CardTitle>
           <CardDescription>
             Sent means Google accepted it. A phone that is off gets it when it comes back.
           </CardDescription>

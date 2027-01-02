@@ -104,6 +104,8 @@ import type {
   PushOverview,
   PushPreview,
   PushSettingsPatch,
+  PushMessage,
+  PushMessageInput,
   PushTestResult,
 } from "@/types/push";
 import type { MilanRoom, MilanRoomSession } from "@/types/milan";
@@ -385,6 +387,10 @@ export const adminPushApi = {
     api.post<PushPreview>(endpoints.admin.pushPreview, body),
   test: (body: { email: string; kind: PushKind }) =>
     api.post<PushTestResult>(endpoints.admin.pushTest, body),
+  sendMessage: (body: PushMessageInput & { request_id: string }) =>
+    api.post<PushMessage>(endpoints.admin.pushMessages, body),
+  testMessage: (body: PushMessageInput & { email: string }) =>
+    api.post<PushTestResult>(endpoints.admin.pushMessageTest, body),
 };
 
 // ------------------------------------------------------------------ admin
